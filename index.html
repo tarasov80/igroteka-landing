@@ -6,13 +6,12 @@
     <title>Вечерняя игротека — цифровые настольные игры для взрослых</title>
     <meta name="description" content="Цифровые версии настольных игр для взрослых. Шашки по учебникам гроссмейстеров, сенет, головоломки, карточные игры. Без таймеров и рекламы во время партии.">
     
-    <!-- Canonical и OG-теги для домена .su -->
     <link rel="canonical" href="https://igroteka.su/">
     <meta property="og:title" content="Вечерняя игротека — игры для взрослых">
     <meta property="og:description" content="Цифровые версии настольных игр. Шашки, сенет, головоломки, карточные игры. Без рекламы и таймеров.">
     <meta property="og:url" content="https://igroteka.su/">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://igroteka.su/og-image.jpg"> <!-- Замените на реальную картинку позже -->
+    <meta property="og:image" content="https://igroteka.su/og-image.jpg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,35 +133,56 @@
         
         .placeholder-board { width: 80px; height: 80px; border: 2px solid #E8DCC8; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
         
-        /* Заглушка для шашек */
+        /* 1: Шашки */
         .game-card:nth-child(1) .placeholder-board { 
             background-image: linear-gradient(45deg, #E8DCC8 25%, transparent 25%), linear-gradient(-45deg, #E8DCC8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #E8DCC8 75%), linear-gradient(-45deg, transparent 75%, #E8DCC8 75%); 
             background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px; 
         }
-        /* Заглушка для сенета */
-        .game-card:nth-child(2) .placeholder-board { background-image: none; background-color: #24364F; border-radius: 50%; width: 60px; height: 60px; border: 4px solid #E0A458; box-shadow: inset 0 0 10px rgba(224, 164, 88, 0.5); }
-        /* Заглушка для головоломок */
-        .game-card:nth-child(3) .placeholder-board { 
-            background-image: radial-gradient(circle at 50% 50%, #E0A458 4px, transparent 4px), linear-gradient(90deg, #E8DCC8 1px, transparent 1px), linear-gradient(0deg, #E8DCC8 1px, transparent 1px); 
-            background-size: 100% 100%, 20px 20px, 20px 20px; background-color: #1B2A41; 
-        }
-        /* Заглушка для тысячи */
-        .game-card:nth-child(4) .placeholder-board { background-image: none; background-color: #E8DCC8; width: 60px; height: 80px; border-radius: 4px; position: relative; }
-        .game-card:nth-child(4) .placeholder-board::after { content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 2px dashed #1B2A41; }
-        /* Заглушка для крестиков-ноликов */
-        .game-card:nth-child(5) .placeholder-board { 
+        /* 2: Крестики-нолики */
+        .game-card:nth-child(2) .placeholder-board { 
             background-color: #1B2A41; width: 80px; height: 80px;
             background-image: linear-gradient(90deg, #E8DCC8 2px, transparent 2px), linear-gradient(0deg, #E8DCC8 2px, transparent 2px);
             background-size: 33.33% 100%, 100% 33.33%;
-            background-position: 0 0, 0 0;
         }
-        .game-card:nth-child(5) .game-visual { position: relative; }
-        .game-card:nth-child(5) .game-visual::after {
-            content: 'X'; position: absolute; font-size: 30px; font-weight: bold; color: #E0A458; top: 50%; left: 30%; transform: translateY(-50%);
+        .game-card:nth-child(2) .game-visual::after { content: 'X'; position: absolute; font-size: 30px; font-weight: bold; color: #E0A458; top: 50%; left: 30%; transform: translateY(-50%); }
+        .game-card:nth-child(2) .game-visual::before { content: 'O'; position: absolute; font-size: 30px; font-weight: bold; color: #E8DCC8; top: 50%; right: 30%; transform: translateY(-50%); }
+        
+        /* 3: Змейка */
+        .game-card:nth-child(3) .placeholder-board { 
+            background-color: #1B2A41; width: 80px; height: 80px;
+            background-image: radial-gradient(circle, #E0A458 4px, transparent 4px);
+            background-size: 20px 20px;
+            border: none; box-shadow: none;
         }
-        .game-card:nth-child(5) .game-visual::before {
-            content: 'O'; position: absolute; font-size: 30px; font-weight: bold; color: #E8DCC8; top: 50%; right: 30%; transform: translateY(-50%);
+        
+        /* 4: Сенет */
+        .game-card:nth-child(4) .placeholder-board { background-image: none; background-color: #24364F; border-radius: 50%; width: 60px; height: 60px; border: 4px solid #E0A458; box-shadow: inset 0 0 10px rgba(224, 164, 88, 0.5); }
+        
+        /* 5: Пятнашки */
+        .game-card:nth-child(5) .placeholder-board { 
+            background-color: #1B2A41; width: 80px; height: 80px;
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 4px;
+            background-image: none; border: none; box-shadow: none;
         }
+        .game-card:nth-child(5) .placeholder-board::after { content: ''; background: #E8DCC8; border-radius: 2px; }
+        
+        /* 6: Головоломки */
+        .game-card:nth-child(6) .placeholder-board { 
+            background-image: radial-gradient(circle at 50% 50%, #E0A458 4px, transparent 4px), linear-gradient(90deg, #E8DCC8 1px, transparent 1px), linear-gradient(0deg, #E8DCC8 1px, transparent 1px); 
+            background-size: 100% 100%, 20px 20px, 20px 20px; background-color: #1B2A41; 
+        }
+        
+        /* 7: Сапёр */
+        .game-card:nth-child(7) .placeholder-board { 
+            background-color: #1B2A41; width: 80px; height: 80px;
+            background-image: radial-gradient(circle, #8892A0 3px, transparent 3px);
+            background-size: 20px 20px;
+            border: none; box-shadow: none;
+        }
+        
+        /* 8: Тысяча */
+        .game-card:nth-child(8) .placeholder-board { background-image: none; background-color: #E8DCC8; width: 60px; height: 80px; border-radius: 4px; position: relative; }
+        .game-card:nth-child(8) .placeholder-board::after { content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 2px dashed #1B2A41; }
 
         .game-content { padding: 24px; display: flex; flex-direction: column; flex-grow: 1; }
         .game-card .pre-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 8px; }
@@ -341,29 +361,43 @@
         <h2>Игры</h2>
         <div class="games-grid">
             
+            <!-- 1. Шашки (В разработке) -->
             <div class="game-card">
                 <div class="game-visual"><div class="placeholder-board"></div></div>
                 <div class="game-content">
                     <div class="pre-title">Вечерняя игротека</div>
                     <h3>Русские шашки: система тренировки</h3>
                     <p>Не просто шашки. Тренажёр на основе учебников гроссмейстеров: каждая задача — определённая концепция.</p>
-                    <a href="#" class="btn-small">Играть на Яндекс Играх</a>
-                    <span class="status">Доступно сейчас</span>
+                    <a href="#" class="btn-small btn-disabled">Скоро</a>
+                    <span class="status">В разработке</span>
                 </div>
             </div>
 
-            <!-- НОВАЯ КАРТОЧКА: Крестики-нолики -->
+            <!-- 2. Крестики-нолики -->
             <div class="game-card">
                 <div class="game-visual"><div class="placeholder-board"></div></div>
                 <div class="game-content">
                     <div class="pre-title">Мини-игры (Web)</div>
                     <h3>Бесконечные крестики-нолики</h3>
-                    <p>Классика на 9 клеток, но с поворотом: когда поле заполнено, старые фишки исчезают. Играйте без регистрации.</p>
+                    <p>Классика на 9 клеток, но с поворотом: когда поле заполнено, старые фишки исчезают.</p>
                     <a href="games/tic-tac-toe.html" class="btn-small">Играть бесплатно</a>
                     <span class="status">Доступно сейчас</span>
                 </div>
             </div>
 
+            <!-- 3. Змейка -->
+            <div class="game-card">
+                <div class="game-visual"><div class="placeholder-board"></div></div>
+                <div class="game-content">
+                    <div class="pre-title">Мини-игры (Web)</div>
+                    <h3>Змейка</h3>
+                    <p>Собирайте яблоки, растите и не врезайтесь в себя. Управление стрелками или свайпами.</p>
+                    <a href="games/snake.html" class="btn-small">Играть бесплатно</a>
+                    <span class="status">Доступно сейчас</span>
+                </div>
+            </div>
+
+            <!-- 4. Сенет -->
             <div class="game-card">
                 <div class="game-visual"><div class="placeholder-board"></div></div>
                 <div class="game-content">
@@ -375,6 +409,19 @@
                 </div>
             </div>
 
+            <!-- 5. Пятнашки -->
+            <div class="game-card">
+                <div class="game-visual"><div class="placeholder-board"></div></div>
+                <div class="game-content">
+                    <div class="pre-title">Мини-игры (Web)</div>
+                    <h3>Пятнашки</h3>
+                    <p>Расставьте числа по порядку, перемещая костяшки в свободную клетку. Классическая головоломка.</p>
+                    <a href="games/15-puzzle.html" class="btn-small">Играть бесплатно</a>
+                    <span class="status">Доступно сейчас</span>
+                </div>
+            </div>
+
+            <!-- 6. Головоломки -->
             <div class="game-card">
                 <div class="game-visual"><div class="placeholder-board"></div></div>
                 <div class="game-content">
@@ -386,6 +433,19 @@
                 </div>
             </div>
 
+            <!-- 7. Сапёр -->
+            <div class="game-card">
+                <div class="game-visual"><div class="placeholder-board"></div></div>
+                <div class="game-content">
+                    <div class="pre-title">Мини-игры (Web)</div>
+                    <h3>Сапёр</h3>
+                    <p>Найдите все мины, не подорвавшись. Классическая логическая игра, требующая внимания и расчёта.</p>
+                    <a href="games/minesweeper.html" class="btn-small">Играть бесплатно</a>
+                    <span class="status">Доступно сейчас</span>
+                </div>
+            </div>
+
+            <!-- 8. Тысяча -->
             <div class="game-card">
                 <div class="game-visual"><div class="placeholder-board"></div></div>
                 <div class="game-content">
@@ -452,6 +512,9 @@
                 <div class="footer-col">
                     <h4>Мини-игры (Web)</h4>
                     <a href="games/tic-tac-toe.html">Крестики-нолики</a>
+                    <a href="games/snake.html">Змейка</a>
+                    <a href="games/15-puzzle.html">Пятнашки</a>
+                    <a href="games/minesweeper.html">Сапёр</a>
                 </div>
                 <div class="footer-col">
                     <h4>Контакты</h4>
