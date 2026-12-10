@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вечерняя игротека — цифровые настольные игры для взрослых</title>
+    <meta name="description" content="Цифровые версии настольных игр для взрослых. Шашки по учебникам гроссмейстеров, сенет, головоломки, карточные игры. Без таймеров и рекламы во время партии.">
+    
+    <!-- Canonical и OG-теги для домена .su -->
+    <link rel="canonical" href="https://igroteka.su/">
+    <meta property="og:title" content="Вечерняя игротека — игры для взрослых">
+    <meta property="og:description" content="Цифровые версии настольных игр. Шашки, сенет, головоломки, карточные игры. Без рекламы и таймеров.">
+    <meta property="og:url" content="https://igroteka.su/">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://igroteka.su/og-image.jpg"> <!-- Замените на реальную картинку позже -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #1B2A41;
+            --bg-card: #24364F;
+            --bg-light: #F4EFE6;
+            --accent: #E0A458;
+            --text-light: #E8DCC8;
+            --text-dark: #1B2A41;
+            --text-muted: #8892A0;
+            --font: 'Golos Text', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        a { color: var(--accent); text-decoration: none; transition: opacity 0.2s; }
+        a:hover { opacity: 0.8; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+        /* --- ШАХМАТНЫЙ РАЗДЕЛИТЕЛЬ --- */
+        .chess-divider {
+            height: 12px;
+            background-image: linear-gradient(90deg, var(--bg-card) 50%, transparent 50%);
+            background-size: 24px 24px;
+            opacity: 0.3;
+            margin: 0 auto;
+            max-width: 1100px;
+        }
+        .chess-divider.light { background-image: linear-gradient(90deg, #D8CFB8 50%, transparent 50%); }
+
+        /* --- HERO --- */
+        .hero {
+            padding: 80px 0 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 30%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(224, 164, 88, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .logo-horizontal {
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        .logo-horizontal svg { transition: transform 0.1s ease-out; will-change: transform; }
+        .logo-text { text-align: left; font-weight: 700; font-size: 28px; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .hero h1 { font-size: 48px; line-height: 1.2; margin-bottom: 24px; max-width: 800px; margin-left: auto; margin-right: auto; position: relative; z-index: 1; }
+        .hero p.subtitle { font-size: 20px; color: #B8C2CC; max-width: 700px; margin: 0 auto 40px; position: relative; z-index: 1; }
+
+        .buttons { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 24px; position: relative; z-index: 1; }
+        .btn {
+            display: inline-block; background-color: var(--accent); color: var(--bg-dark);
+            padding: 16px 32px; border-radius: 4px; font-weight: 700; font-size: 18px;
+            text-decoration: none; transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover { background-color: #d1964a; transform: translateY(-2px); opacity: 1; box-shadow: 0 8px 20px rgba(224, 164, 88, 0.3); }
+        .btn-text { color: var(--text-light); font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
+        .hero .note { font-size: 14px; color: var(--text-muted); position: relative; z-index: 1; }
+
+        /* --- СРАВНЕНИЕ --- */
+        .comparison { background-color: var(--bg-light); color: var(--text-dark); padding: 80px 0; }
+        .comparison h2 { text-align: center; font-size: 36px; margin-bottom: 60px; }
+        .comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 900px; margin: 0 auto; }
+        .comp-col { padding: 30px; border-radius: 8px; }
+        .comp-col.bad { background-color: #E6E0D4; color: #6A7680; }
+        .comp-col.good { background-color: var(--bg-dark); color: var(--text-light); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .comp-col h3 { font-size: 20px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid currentColor; opacity: 0.5; }
+        .comp-col.good h3 { opacity: 1; color: var(--accent); border-color: rgba(224, 164, 88, 0.3); }
+        .comp-list { list-style: none; }
+        .comp-list li { margin-bottom: 16px; display: flex; align-items: flex-start; gap: 12px; font-size: 16px; }
+        .comp-icon { flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px; }
+        .comp-icon.cross { color: #A0AAB5; }
+        .comp-icon.check { color: var(--accent); }
+
+        /* --- ИГРЫ --- */
+        .games { padding: 80px 0; }
+        .games h2 { text-align: center; font-size: 36px; margin-bottom: 60px; }
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; perspective: 1000px; }
+
+        .game-card {
+            background-color: var(--bg-card); border-radius: 8px;
+            display: flex; flex-direction: column; border: 1px solid #314763;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            transform-style: preserve-3d; will-change: transform; overflow: hidden;
+        }
+        .game-card:hover { transform: translateY(-8px) rotateX(2deg) rotateY(2deg); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); border-color: var(--accent); }
+
+        /* Визуальные заглушки для скриншотов */
+        .game-visual { height: 140px; background-color: #1B2A41; display: flex; align-items: center; justify-content: center; position: relative; border-bottom: 1px solid #314763; }
+        
+        .placeholder-board { width: 80px; height: 80px; border: 2px solid #E8DCC8; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        
+        /* Заглушка для шашек */
+        .game-card:nth-child(1) .placeholder-board { 
+            background-image: linear-gradient(45deg, #E8DCC8 25%, transparent 25%), linear-gradient(-45deg, #E8DCC8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #E8DCC8 75%), linear-gradient(-45deg, transparent 75%, #E8DCC8 75%); 
+            background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px; 
+        }
+        /* Заглушка для сенета */
+        .game-card:nth-child(2) .placeholder-board { background-image: none; background-color: #24364F; border-radius: 50%; width: 60px; height: 60px; border: 4px solid #E0A458; box-shadow: inset 0 0 10px rgba(224, 164, 88, 0.5); }
+        /* Заглушка для головоломок */
+        .game-card:nth-child(3) .placeholder-board { 
+            background-image: radial-gradient(circle at 50% 50%, #E0A458 4px, transparent 4px), linear-gradient(90deg, #E8DCC8 1px, transparent 1px), linear-gradient(0deg, #E8DCC8 1px, transparent 1px); 
+            background-size: 100% 100%, 20px 20px, 20px 20px; background-color: #1B2A41; 
+        }
+        /* Заглушка для тысячи */
+        .game-card:nth-child(4) .placeholder-board { background-image: none; background-color: #E8DCC8; width: 60px; height: 80px; border-radius: 4px; position: relative; }
+        .game-card:nth-child(4) .placeholder-board::after { content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 2px dashed #1B2A41; }
+        /* Заглушка для крестиков-ноликов */
+        .game-card:nth-child(5) .placeholder-board { 
+            background-color: #1B2A41; width: 80px; height: 80px;
+            background-image: linear-gradient(90deg, #E8DCC8 2px, transparent 2px), linear-gradient(0deg, #E8DCC8 2px, transparent 2px);
+            background-size: 33.33% 100%, 100% 33.33%;
+            background-position: 0 0, 0 0;
+        }
+        .game-card:nth-child(5) .game-visual { position: relative; }
+        .game-card:nth-child(5) .game-visual::after {
+            content: 'X'; position: absolute; font-size: 30px; font-weight: bold; color: #E0A458; top: 50%; left: 30%; transform: translateY(-50%);
+        }
+        .game-card:nth-child(5) .game-visual::before {
+            content: 'O'; position: absolute; font-size: 30px; font-weight: bold; color: #E8DCC8; top: 50%; right: 30%; transform: translateY(-50%);
+        }
+
+        .game-content { padding: 24px; display: flex; flex-direction: column; flex-grow: 1; }
+        .game-card .pre-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 8px; }
+        .game-card h3 { font-size: 18px; margin-bottom: 12px; color: #FFFFFF; line-height: 1.3; }
+        .game-card p { font-size: 14px; color: #B8C2CC; margin-bottom: 24px; flex-grow: 1; }
+        .game-card .status { font-size: 13px; color: var(--text-muted); margin-top: 16px; display: block; text-align: center; }
+
+        .game-card .btn-small {
+            display: block; text-align: center; background-color: transparent;
+            border: 1px solid var(--accent); color: var(--accent);
+            padding: 10px 16px; border-radius: 4px; font-weight: 700; font-size: 14px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .game-card .btn-small:hover { background-color: var(--accent); color: var(--bg-dark); }
+        .game-card .btn-disabled { border-color: #4A5A6A; color: var(--text-muted); cursor: default; }
+        .game-card .btn-disabled:hover { background-color: transparent; color: var(--text-muted); }
+
+        /* --- МАНИФЕСТ --- */
+        .manifesto { padding: 100px 0; background-color: var(--bg-dark); text-align: center; position: relative; }
+        .manifesto blockquote { font-size: 36px; line-height: 1.4; font-weight: 700; max-width: 800px; margin: 0 auto; position: relative; }
+        .manifesto blockquote::before, .manifesto blockquote::after { content: ''; display: block; width: 40px; height: 2px; background-color: var(--accent); margin: 30px auto; }
+        .manifesto .highlight { color: var(--accent); }
+
+        /* --- О СОЗДАТЕЛЕ --- */
+        .about {
+            background-color: var(--bg-light); color: var(--text-dark); padding: 80px 0;
+            background-image: radial-gradient(#D8CFB8 1px, transparent 1px), radial-gradient(#D8CFB8 1px, transparent 1px);
+            background-size: 20px 20px; background-position: 0 0, 10px 10px;
+        }
+        .about-content { max-width: 700px; margin: 0 auto; background-color: var(--bg-light); padding: 40px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .about h2 { font-size: 36px; margin-bottom: 40px; }
+        .about p { font-size: 18px; margin-bottom: 24px; color: #2A3A4A; line-height: 1.7; }
+        .about .signature { font-size: 16px; color: #4A5A6A; font-style: italic; margin-top: 40px; }
+
+        /* --- ПОДПИСКА --- */
+        .subscribe { padding: 80px 0; text-align: center; border-top: 1px solid #314763; }
+        .subscribe h2 { font-size: 32px; margin-bottom: 16px; }
+        .subscribe p { color: #B8C2CC; margin-bottom: 32px; font-size: 18px; }
+        .subscribe-form { display: flex; justify-content: center; gap: 12px; max-width: 500px; margin: 0 auto 16px; flex-wrap: wrap; }
+        .subscribe-form input {
+            flex-grow: 1; padding: 16px 20px; border-radius: 4px; border: 1px solid #4A5A6A;
+            background-color: var(--bg-card); color: var(--text-light); font-family: var(--font);
+            font-size: 16px; min-width: 250px; transition: border-color 0.2s;
+        }
+        .subscribe-form input:focus { outline: none; border-color: var(--accent); }
+        .subscribe .note { font-size: 13px; color: var(--text-muted); }
+
+        /* --- ФУТЕР --- */
+        footer { padding: 40px 0; border-top: 1px solid #314763; font-size: 14px; color: var(--text-muted); }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px; }
+        .footer-col h4 { color: var(--text-light); margin-bottom: 16px; font-size: 16px; }
+        .footer-col a { color: var(--text-muted); display: block; margin-bottom: 8px; }
+        .footer-col a:hover { color: var(--text-light); }
+        .footer-bottom { text-align: center; padding-top: 20px; border-top: 1px solid var(--bg-card); }
+
+        /* --- АНИМАЦИИ --- */
+        @keyframes lamp-pulse { 0% { opacity: 1; } 50% { opacity: 0.65; } 100% { opacity: 1; } }
+        .logo-horizontal svg rect[fill="#E0A458"] { animation: lamp-pulse 3s infinite ease-in-out; }
+
+        /* --- АДАПТИВ --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .hero p.subtitle { font-size: 18px; }
+            .logo-text { font-size: 22px; }
+            .logo-horizontal { gap: 12px; }
+            .logo-horizontal svg { width: 60px; height: 60px; }
+            .comp-grid { grid-template-columns: 1fr; gap: 20px; }
+            .comp-col { padding: 20px; }
+            .manifesto blockquote { font-size: 24px; }
+            .about-content { padding: 20px; }
+            .about h2 { font-size: 28px; }
+            .about p { font-size: 16px; }
+            .game-card:hover { transform: translateY(-4px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO -->
+    <header class="hero container">
+        <div class="logo-horizontal">
+            <svg width="80" height="80" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="0" width="100" height="100" fill="#1B2A41"/>
+                <rect x="10" y="10" width="80" height="80" fill="none" stroke="#E8DCC8" stroke-width="3"/>
+                <rect x="16" y="16" width="68" height="68" fill="none" stroke="#E8DCC8" stroke-width="1.5"/>
+                <g>
+                    <rect x="16" y="16" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="29.6" y="16" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="43.2" y="16" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="56.8" y="16" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="70.4" y="16" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="16" y="29.6" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="29.6" y="29.6" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="43.2" y="29.6" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="56.8" y="29.6" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="70.4" y="29.6" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="16" y="43.2" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="29.6" y="43.2" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="43.2" y="43.2" width="13.6" height="13.6" fill="#E0A458"/>
+                    <rect x="56.8" y="43.2" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="70.4" y="43.2" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="16" y="56.8" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="29.6" y="56.8" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="43.2" y="56.8" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="56.8" y="56.8" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="70.4" y="56.8" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="16" y="70.4" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="29.6" y="70.4" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="43.2" y="70.4" width="13.6" height="13.6" fill="#E8DCC8"/>
+                    <rect x="56.8" y="70.4" width="13.6" height="13.6" fill="#1B2A41"/>
+                    <rect x="70.4" y="70.4" width="13.6" height="13.6" fill="#E8DCC8"/>
+                </g>
+            </svg>
+            <div class="logo-text">Вечерняя<br>игротека</div>
+        </div>
+
+        <h1>Игры, в которые играют,<br>когда есть о чём подумать</h1>
+        <p class="subtitle">Цифровые версии настольных игр для взрослых. Шашки по учебникам гроссмейстеров, сенет, головоломки, карточные игры. Без таймеров, без рекламы во время партии.</p>
+        
+        <div class="buttons">
+            <a href="games/tic-tac-toe.html" class="btn">Играть в крестики-нолики</a>
+            <a href="#games" class="btn-text">Смотреть все игры</a>
+        </div>
+        <p class="note">Сделано одним человеком. Системным аналитиком. По вечерам.</p>
+    </header>
+
+    <div class="chess-divider"></div>
+
+    <!-- СРАВНЕНИЕ -->
+    <section class="comparison">
+        <div class="container">
+            <h2>Почему это не как у всех</h2>
+            <div class="comp-grid">
+                <div class="comp-col bad">
+                    <h3>Обычные обучающие игры</h3>
+                    <ul class="comp-list">
+                        <li>
+                            <svg class="comp-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                            <span>Реклама каждые 2 минуты</span>
+                        </li>
+                        <li>
+                            <svg class="comp-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                            <span>Сложность растёт хаотично</span>
+                        </li>
+                        <li>
+                            <svg class="comp-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                            <span>Нет объяснения ошибок</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="comp-col good">
+                    <h3>Вечерняя игротека</h3>
+                    <ul class="comp-list">
+                        <li>
+                            <svg class="comp-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Никакой рекламы во время партии</span>
+                        </li>
+                        <li>
+                            <svg class="comp-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Каждый уровень — одна концепция</span>
+                        </li>
+                        <li>
+                            <svg class="comp-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Разбор каждого хода</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="chess-divider light"></div>
+
+    <!-- ИГРЫ -->
+    <section class="games container" id="games">
+        <h2>Игры</h2>
+        <div class="games-grid">
+            
+            <div class="game-card">
+                <div class="game-visual"><div class="placeholder-board"></div></div>
+                <div class="game-content">
+                    <div class="pre-title">Вечерняя игротека</div>
+                    <h3>Русские шашки: система тренировки</h3>
+                    <p>Не просто шашки. Тренажёр на основе учебников гроссмейстеров: каждая задача — определённая концепция.</p>
+                    <a href="#" class="btn-small">Играть на Яндекс Играх</a>
+                    <span class="status">Доступно сейчас</span>
+                </div>
+            </div>
+
+            <!-- НОВАЯ КАРТОЧКА: Крестики-нолики -->
+            <div class="game-card">
+                <div class="game-visual"><div class="placeholder-board"></div></div>
+                <div class="game-content">
+                    <div class="pre-title">Мини-игры (Web)</div>
+                    <h3>Бесконечные крестики-нолики</h3>
+                    <p>Классика на 9 клеток, но с поворотом: когда поле заполнено, старые фишки исчезают. Играйте без регистрации.</p>
+                    <a href="games/tic-tac-toe.html" class="btn-small">Играть бесплатно</a>
+                    <span class="status">Доступно сейчас</span>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <div class="game-visual"><div class="placeholder-board"></div></div>
+                <div class="game-content">
+                    <div class="pre-title">Вечерняя · Пионерская</div>
+                    <h3>Сенет: древняя головоломка</h3>
+                    <p>Правила проще, чем кажется. Выиграть труднее, чем кажется. Одна из древнейших настольных игр.</p>
+                    <a href="#" class="btn-small btn-disabled">Скоро</a>
+                    <span class="status">В разработке</span>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <div class="game-visual"><div class="placeholder-board"></div></div>
+                <div class="game-content">
+                    <div class="pre-title">Вечерняя · Пионерская</div>
+                    <h3>Головоломки: пионерская игротека</h3>
+                    <p>Логика, а не рефлексы. Задачи, которые надо решать на бумаге, а не на скорость.</p>
+                    <a href="#" class="btn-small btn-disabled">Скоро</a>
+                    <span class="status">В разработке</span>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <div class="game-visual"><div class="placeholder-board"></div></div>
+                <div class="game-content">
+                    <div class="pre-title">Вечерняя игротека</div>
+                    <h3>Тысяча: тренажёр стратегии</h3>
+                    <p>Считать, а не гадать. Карточная игра, в которой выигрывает не удача, а расчёт.</p>
+                    <a href="#" class="btn-small btn-disabled">Скоро</a>
+                    <span class="status">В разработке</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- МАНИФЕСТ -->
+    <section class="manifesto">
+        <div class="container">
+            <blockquote>
+                «Я не делаю игры, чтобы вы <span class="highlight">тратили время</span>.<br>
+                Я делаю их, чтобы вы его <span class="highlight">не теряли</span>.»
+            </blockquote>
+        </div>
+    </section>
+
+    <div class="chess-divider light"></div>
+
+    <!-- О СОЗДАТЕЛЕ -->
+    <section class="about">
+        <div class="container about-content">
+            <h2>Кто это делает</h2>
+            <p>Меня зовут [Ваше Имя]. Мне 46, я живу в Москве. Днём работаю системным аналитиком, по вечерам делаю игры.</p>
+            <p>В детстве играл в Монополию, в пионерском лагере — в настольные игры, которые теперь почти никто не помнит. И заметил: хороших цифровых версий настольных игр для взрослых почти нет. Либо гиперказуал «на три минуты», либо тяжёлые шахматные движки. Середины нет.</p>
+            <p>«Вечерняя игротека» — это попытка сделать эту середину. Игры, в которые можно играть после работы, думая, а не реагируя.</p>
+            <p>Я не студия из десяти человек. Я один человек с системным подходом. И это, кажется, честнее.</p>
+            <p class="signature">Вечерняя игротека. Сделано в Москве, по вечерам.</p>
+        </div>
+    </section>
+
+    <!-- ПОДПИСКА -->
+    <section class="subscribe container">
+        <h2>Узнавать о новых играх</h2>
+        <p>Раз в месяц — короткое письмо о том, что вышло и что делается.<br>Без спама, без «горящих скидок». Только игры.</p>
+        <form class="subscribe-form" action="#" method="POST">
+            <input type="email" placeholder="Ваша почта" required>
+            <button type="submit" class="btn">Подписаться</button>
+        </form>
+        <p class="note">Одна почта, одно письмо в месяц. Отписаться можно в один клик.</p>
+    </section>
+
+    <!-- ФУТЕР -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4>Вечерняя игротека</h4>
+                    <p style="color: var(--text-muted); margin-top: 8px;">Цифровые настольные игры для взрослых</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Разделы</h4>
+                    <a href="#games">Все игры</a>
+                    <a href="#">О создателе</a>
+                    <a href="#">Подписка</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Мини-игры (Web)</h4>
+                    <a href="games/tic-tac-toe.html">Крестики-нолики</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Контакты</h4>
+                    <a href="#">Telegram</a>
+                    <a href="#">VK</a>
+                    <a href="mailto:hello@igroteka.su">hello@igroteka.su</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Вечерняя игротека · igroteka.su · Сделано в Москве
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('mousemove', (e) => {
+            const logo = document.querySelector('.logo-horizontal svg');
+            if (!logo) return;
+            const x = (e.clientX / window.innerWidth - 0.5) * 12;
+            const y = (e.clientY / window.innerHeight - 0.5) * 12;
+            logo.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            const logo = document.querySelector('.logo-horizontal svg');
+            if (logo) logo.style.transform = 'translate(0, 0)';
+        });
+    </script>
+</body>
+</html>
