@@ -138,7 +138,7 @@
             background-image: linear-gradient(45deg, #E8DCC8 25%, transparent 25%), linear-gradient(-45deg, #E8DCC8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #E8DCC8 75%), linear-gradient(-45deg, transparent 75%, #E8DCC8 75%); 
             background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px; 
         }
-        /* 2: Крестики-нолики */
+        /* 2: Супер-крестики-нолики */
         .game-card:nth-child(2) .placeholder-board { 
             background-color: #1B2A41; width: 80px; height: 80px;
             background-image: linear-gradient(90deg, #E8DCC8 2px, transparent 2px), linear-gradient(0deg, #E8DCC8 2px, transparent 2px);
@@ -158,13 +158,14 @@
         /* 4: Сенет */
         .game-card:nth-child(4) .placeholder-board { background-image: none; background-color: #24364F; border-radius: 50%; width: 60px; height: 60px; border: 4px solid #E0A458; box-shadow: inset 0 0 10px rgba(224, 164, 88, 0.5); }
         
-        /* 5: Пятнашки */
+        /* 5: Пятнашки (иконка с цифрой 15) */
         .game-card:nth-child(5) .placeholder-board { 
             background-color: #1B2A41; width: 80px; height: 80px;
-            display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 4px;
-            background-image: none; border: none; box-shadow: none;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; font-weight: 700; color: #E8DCC8;
+            border: 2px solid #E8DCC8; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
         }
-        .game-card:nth-child(5) .placeholder-board::after { content: ''; background: #E8DCC8; border-radius: 2px; }
+        .game-card:nth-child(5) .placeholder-board::after { content: '15'; }
         
         /* 6: Головоломки */
         .game-card:nth-child(6) .placeholder-board { 
@@ -303,7 +304,7 @@
         <p class="subtitle">Цифровые версии настольных игр для взрослых. Шашки по учебникам гроссмейстеров, сенет, головоломки, карточные игры. Без таймеров, без рекламы во время партии.</p>
         
         <div class="buttons">
-            <a href="games/tic-tac-toe.html" class="btn">Играть в крестики-нолики</a>
+            <a href="games/super-tic-tac-toe.html" class="btn">Играть в супер-крестики-нолики</a>
             <a href="#games" class="btn-text">Смотреть все игры</a>
         </div>
         <p class="note">Сделано одним человеком. Системным аналитиком. По вечерам.</p>
@@ -373,14 +374,14 @@
                 </div>
             </div>
 
-            <!-- 2. Крестики-нолики -->
+            <!-- 2. Супер-крестики-нолики -->
             <div class="game-card">
                 <div class="game-visual"><div class="placeholder-board"></div></div>
                 <div class="game-content">
                     <div class="pre-title">Мини-игры (Web)</div>
-                    <h3>Бесконечные крестики-нолики</h3>
-                    <p>Классика на 9 клеток, но с поворотом: когда поле заполнено, старые фишки исчезают.</p>
-                    <a href="games/tic-tac-toe.html" class="btn-small">Играть бесплатно</a>
+                    <h3>Супер-крестики-нолики</h3>
+                    <p>У каждого игрока по 3 фишки. Ходят по очереди, перемещая фишки на свободные поля. Побеждает тот, кто первым выстроит их в ряд. С настраиваемым ботом.</p>
+                    <a href="games/super-tic-tac-toe.html" class="btn-small">Играть бесплатно</a>
                     <span class="status">Доступно сейчас</span>
                 </div>
             </div>
@@ -409,7 +410,7 @@
                 </div>
             </div>
 
-            <!-- 5. Пятнашки -->
+            <!-- 5. Пятнашки (с цифрой 15) -->
             <div class="game-card">
                 <div class="game-visual"><div class="placeholder-board"></div></div>
                 <div class="game-content">
@@ -476,7 +477,7 @@
     <section class="about">
         <div class="container about-content">
             <h2>Кто это делает</h2>
-            <p>Меня зовут [Ваше Имя]. Мне 46, я живу в Москве. Днём работаю системным аналитиком, по вечерам делаю игры.</p>
+            <p>Меня зовут Михаил. Мне 46, я живу в Москве. Днём работаю системным аналитиком, по вечерам делаю игры.</p>
             <p>В детстве играл в Монополию, в пионерском лагере — в настольные игры, которые теперь почти никто не помнит. И заметил: хороших цифровых версий настольных игр для взрослых почти нет. Либо гиперказуал «на три минуты», либо тяжёлые шахматные движки. Середины нет.</p>
             <p>«Вечерняя игротека» — это попытка сделать эту середину. Игры, в которые можно играть после работы, думая, а не реагируя.</p>
             <p>Я не студия из десяти человек. Я один человек с системным подходом. И это, кажется, честнее.</p>
@@ -511,7 +512,7 @@
                 </div>
                 <div class="footer-col">
                     <h4>Мини-игры (Web)</h4>
-                    <a href="games/tic-tac-toe.html">Крестики-нолики</a>
+                    <a href="games/super-tic-tac-toe.html">Супер-крестики-нолики</a>
                     <a href="games/snake.html">Змейка</a>
                     <a href="games/15-puzzle.html">Пятнашки</a>
                     <a href="games/minesweeper.html">Сапёр</a>
