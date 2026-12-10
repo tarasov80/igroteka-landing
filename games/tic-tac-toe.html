@@ -1,307 +1,574 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Бесконечные крестики-нолики — Вечерняя игротека</title>
-    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #1B2A41;
-            --bg-card: #24364F;
-            --accent: #E0A458;
-            --text-light: #E8DCC8;
-            --font: 'Golos Text', sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Супер-крестики-нолики</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; color: #e6e6e6; padding: 12px; user-select: none;
+  }
+  h1 {
+    font-size: 1.3rem; font-weight: 600; margin-bottom: 4px; text-align: center;
+    background: linear-gradient(90deg, #e94560, #f5a623);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .subtitle { font-size: 0.7rem; color: #8892b0; margin-bottom: 12px; text-align: center; }
+  .status { font-size: 1rem; font-weight: 600; margin-bottom: 10px; height: 24px; transition: color 0.3s; }
+  .status.win-x { color: #e94560; }
+  .status.win-o { color: #4ecdc4; }
+  .status.draw { color: #f5a623; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+  .board-wrap { position: relative; }
+  .global-board {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    background: rgba(255,255,255,0.05); padding: 10px; border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .small-board {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+    background: rgba(255,255,255,0.03); padding: 3px; border-radius: 10px;
+    position: relative; transition: background 0.2s;
+  }
+  .small-board.active { background: rgba(245,166,35,0.12); box-shadow: 0 0 0 2px rgba(245,166,35,0.4); }
+  .small-board.won-x { background: rgba(233,69,96,0.15); }
+  .small-board.won-o { background: rgba(78,205,196,0.15); }
+  .small-board.won-x::after, .small-board.won-o::after {
+    content: ''; position: absolute; inset: 0; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; font-weight: 700; opacity: 0.35; pointer-events: none;
+  }
+  .small-board.won-x::after { content: '✕'; color: #e94560; }
+  .small-board.won-o::after { content: '◯'; color: #4ecdc4; }
 
-        body {
-            font-family: var(--font);
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
+  .cell {
+    width: 30px; height: 30px; background: rgba(255,255,255,0.07); border: none;
+    border-radius: 4px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; font-weight: 700; cursor: pointer; color: #e6e6e6;
+    font-family: inherit; transition: background 0.15s, transform 0.1s;
+  }
+  .cell:hover:not(:disabled):not(.x):not(.o) { background: rgba(255,255,255,0.18); }
+  .cell:active:not(:disabled) { transform: scale(0.92); }
+  .cell.x { color: #e94560; cursor: default; }
+  .cell.o { color: #4ecdc4; cursor: default; }
+  .cell.x::before { content: "✕"; }
+  .cell.o::before { content: "◯"; }
+  .cell.winning { background: rgba(245,166,35,0.3) !important; box-shadow: 0 0 8px rgba(245,166,35,0.5); }
+  .cell:disabled { cursor: default; opacity: 0.85; }
 
-        .game-container {
-            background-color: var(--bg-card);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-            border: 1px solid #314763;
-            text-align: center;
-            max-width: 400px;
-            width: 100%;
-        }
+  .controls { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+  button.btn {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+    color: #e6e6e6; padding: 8px 16px; border-radius: 8px; font-size: 0.8rem;
+    font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s; font-family: inherit;
+  }
+  button.btn:hover { background: rgba(255,255,255,0.18); }
+  button.btn:active { transform: scale(0.96); }
+  button.btn.primary { background: linear-gradient(135deg, #e94560, #b83b52); border: none; }
+  button.btn.primary:hover { background: linear-gradient(135deg, #ff5a75, #c9445d); }
+  button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        h1 {
-            font-size: 24px;
-            margin-bottom: 8px;
-            color: #fff;
-        }
+  .settings { margin-top: 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 0.75rem; color: #8892b0; }
+  .settings label { display: flex; align-items: center; gap: 6px; }
+  .settings select {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+    color: #e6e6e6; padding: 5px 8px; border-radius: 6px; font-size: 0.75rem; font-family: inherit;
+  }
+  .settings select option { background: #16213e; }
 
-        .subtitle {
-            font-size: 14px;
-            color: #8892A0;
-            margin-bottom: 24px;
-        }
+  .hint { margin-top: 12px; font-size: 0.7rem; color: #8892b0; text-align: center; max-width: 340px; line-height: 1.5; }
 
-        .status {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            min-height: 27px;
-            color: var(--accent);
-        }
+  .overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; opacity: 0; transition: opacity 0.3s; background: rgba(0,0,0,0.3); border-radius: 16px;
+  }
+  .overlay.show { opacity: 1; }
 
-        .board {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            background-color: #314763;
-            padding: 8px;
-            border-radius: 8px;
-            margin-bottom: 24px;
-            aspect-ratio: 1;
-        }
-
-        .cell {
-            background-color: var(--bg-dark);
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 48px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-            user-select: none;
-        }
-
-        .cell:hover:not(.disabled) {
-            background-color: #1f3147;
-        }
-
-        .cell:active:not(.disabled) {
-            transform: scale(0.95);
-        }
-
-        .cell.disabled { cursor: default; }
-        .cell.x { color: var(--accent); }
-        .cell.o { color: var(--text-light); }
-
-        /* Подсветка победившей линии */
-        .cell.win {
-            background-color: rgba(224, 164, 88, 0.2);
-            box-shadow: inset 0 0 10px rgba(224, 164, 88, 0.5);
-        }
-
-        /* Анимация исчезновения старой фишки */
-        .cell.fading {
-            animation: fadeOut 0.4s forwards;
-        }
-
-        @keyframes fadeOut {
-            0% { opacity: 1; transform: scale(1); }
-            100% { opacity: 0; transform: scale(0.5); }
-        }
-
-        .controls {
-            display: flex;
-            gap: 12px;
-        }
-
-        .btn {
-            flex: 1;
-            background-color: var(--accent);
-            color: var(--bg-dark);
-            border: none;
-            padding: 14px;
-            border-radius: 4px;
-            font-weight: 700;
-            font-family: var(--font);
-            font-size: 16px;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        .btn:hover { background-color: #d1964a; }
-
-        .btn-outline {
-            background-color: transparent;
-            border: 1px solid var(--accent);
-            color: var(--accent);
-        }
-        .btn-outline:hover { background-color: rgba(224, 164, 88, 0.1); }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: #8892A0;
-            text-decoration: none;
-            font-size: 14px;
-            transition: color 0.2s;
-        }
-        .back-link:hover { color: var(--text-light); }
-    </style>
+  @media (max-width: 400px) {
+    .cell { width: 26px; height: 26px; font-size: 0.95rem; }
+    .small-board { gap: 2px; padding: 2px; }
+    .global-board { gap: 8px; padding: 8px; }
+  }
+</style>
 </head>
 <body>
 
-    <div class="game-container">
-        <h1>Крестики-нолики</h1>
-        <div class="subtitle">Бесконечный режим</div>
-        
-        <div class="status" id="status">Ваш ход (X)</div>
-        
-        <div class="board" id="board">
-            <!-- 9 ячеек генерируются в JS -->
-        </div>
+  <h1>Супер-крестики-нолики</h1>
+  <div class="subtitle">Побеждает тот, кто выиграет больше малых досок</div>
 
-        <div class="controls">
-            <button class="btn btn-outline" onclick="resetGame()">Заново</button>
-            <a href="../index.html" class="btn" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">На сайт</a>
-        </div>
-    </div>
+  <div class="status" id="status">Ход: <span id="turnMark">✕</span></div>
 
-    <script>
-        const boardEl = document.getElementById('board');
-        const statusEl = document.getElementById('status');
-        
-        let board = [];
-        let currentPlayer = 'X';
-        let gameActive = true;
-        let moveHistory = []; // Для бесконечного режима
-        const MAX_MOVES = 9;
+  <div class="board-wrap">
+    <div class="global-board" id="globalBoard" role="grid" aria-label="Глобальное поле"></div>
+  </div>
 
-        const winPatterns = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Горизонтали
-            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Вертикали
-            [0, 4, 8], [2, 4, 6]             // Диагонали
-        ];
+  <div class="controls">
+    <button class="btn" id="resetBtn">Новая партия</button>
+    <button class="btn primary" id="modeBtn">Режим: 2 игрока</button>
+  </div>
 
-        function initBoard() {
-            boardEl.innerHTML = '';
-            board = ['', '', '', '', '', '', '', '', ''];
-            currentPlayer = 'X';
-            gameActive = true;
-            moveHistory = [];
-            statusEl.textContent = 'Ваш ход (X)';
-            
-            for (let i = 0; i < 9; i++) {
-                const cell = document.createElement('div');
-                cell.classList.add('cell');
-                cell.dataset.index = i;
-                cell.addEventListener('click', handleCellClick);
-                boardEl.appendChild(cell);
-            }
+  <div class="settings" id="settings" style="display:none;">
+    <label>Сложность бота:
+      <select id="difficulty">
+        <option value="easy">Лёгкая</option>
+        <option value="medium" selected>Средняя</option>
+        <option value="hard">Сложная</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="hint">
+    Ход определяет, на какой малой доске играет соперник. Если доска уже выиграна или заполнена —
+    можно выбрать любую свободную.
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ===== Константы =====
+  const WIN_LINES = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  // ===== Состояние =====
+  const state = {
+    boards: Array(9).fill(null).map(() => Array(9).fill(null)), // 9 малых досок по 9 клеток
+    boardWinners: Array(9).fill(null), // 'X' | 'O' | 'draw' | null
+    turn: 'X',
+    forcedBoard: null, // индекс малой доски, куда обязан ходить игрок (или null — любая)
+    gameOver: false,
+    globalWinner: null,
+    mode: 'pvp', // 'pvp' | 'ai'
+    difficulty: 'medium',
+    aiThinking: false
+  };
+
+  // ===== DOM =====
+  const globalBoardEl = document.getElementById('globalBoard');
+  const statusEl = document.getElementById('status');
+  const turnMarkEl = document.getElementById('turnMark');
+  const resetBtn = document.getElementById('resetBtn');
+  const modeBtn = document.getElementById('modeBtn');
+  const settingsEl = document.getElementById('settings');
+  const difficultyEl = document.getElementById('difficulty');
+
+  const smallBoardEls = [];
+  const cellEls = []; // cellEls[boardIndex][cellIndex]
+
+  // Построение поля
+  for (let b = 0; b < 9; b++) {
+    const small = document.createElement('div');
+    small.className = 'small-board';
+    small.dataset.board = b;
+    globalBoardEl.appendChild(small);
+    smallBoardEls.push(small);
+
+    const row = [];
+    for (let c = 0; c < 9; c++) {
+      const btn = document.createElement('button');
+      btn.className = 'cell';
+      btn.dataset.board = b;
+      btn.dataset.cell = c;
+      btn.setAttribute('aria-label', `Доска ${b+1}, клетка ${c+1}`);
+      btn.addEventListener('click', () => onCellClick(b, c));
+      small.appendChild(btn);
+      row.push(btn);
+    }
+    cellEls.push(row);
+  }
+
+  // ===== Логика игры =====
+  function checkSmallBoard(boardIndex) {
+    const cells = state.boards[boardIndex];
+    for (const line of WIN_LINES) {
+      const [a,b,c] = line;
+      if (cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) {
+        return { winner: cells[a], line };
+      }
+    }
+    if (cells.every(v => v !== null)) return { winner: 'draw', line: null };
+    return { winner: null, line: null };
+  }
+
+  function checkGlobalWinner() {
+    for (const line of WIN_LINES) {
+      const [a,b,c] = line;
+      const wa = state.boardWinners[a];
+      const wb = state.boardWinners[b];
+      const wc = state.boardWinners[c];
+      if (wa && wa !== 'draw' && wa === wb && wa === wc) {
+        return { winner: wa, line };
+      }
+    }
+    // Если все доски завершены — считаем по количеству побед
+    if (state.boardWinners.every(w => w !== null)) {
+      let xWins = 0, oWins = 0;
+      state.boardWinners.forEach(w => {
+        if (w === 'X') xWins++;
+        else if (w === 'O') oWins++;
+      });
+      if (xWins > oWins) return { winner: 'X', line: null };
+      if (oWins > xWins) return { winner: 'O', line: null };
+      return { winner: 'draw', line: null };
+    }
+    return { winner: null, line: null };
+  }
+
+  function isBoardPlayable(boardIndex) {
+    return state.boardWinners[boardIndex] === null;
+  }
+
+  function isValidMove(boardIndex, cellIndex) {
+    if (state.gameOver) return false;
+    if (!isBoardPlayable(boardIndex)) return false;
+    if (state.boards[boardIndex][cellIndex]) return false;
+    // Если есть принудительная доска — ходить можно только туда
+    if (state.forcedBoard !== null && boardIndex !== state.forcedBoard) return false;
+    return true;
+  }
+
+  function placeMark(boardIndex, cellIndex) {
+    if (!isValidMove(boardIndex, cellIndex)) return false;
+
+    const player = state.turn;
+    state.boards[boardIndex][cellIndex] = player;
+
+    // Проверка малой доски
+    const smallResult = checkSmallBoard(boardIndex);
+    if (smallResult.winner) {
+      state.boardWinners[boardIndex] = smallResult.winner;
+    }
+
+    // Проверка глобального победителя
+    const globalResult = checkGlobalWinner();
+    if (globalResult.winner) {
+      state.gameOver = true;
+      state.globalWinner = globalResult.winner;
+    }
+
+    // Определение следующей принудительной доски
+    if (!state.gameOver) {
+      // Следующий игрок должен играть на доске с индексом = cellIndex
+      if (isBoardPlayable(cellIndex)) {
+        state.forcedBoard = cellIndex;
+      } else {
+        state.forcedBoard = null; // любая свободная доска
+      }
+    }
+
+    state.turn = player === 'X' ? 'O' : 'X';
+
+    render();
+    updateStatus();
+
+    if (state.gameOver) {
+      highlightGlobalWin(globalResult.line);
+      return true;
+    }
+
+    // Ход ИИ
+    if (state.mode === 'ai' && state.turn === 'O') {
+      scheduleAI();
+    }
+    return true;
+  }
+
+  function render() {
+    for (let b = 0; b < 9; b++) {
+      const small = smallBoardEls[b];
+      small.classList.toggle('won-x', state.boardWinners[b] === 'X');
+      small.classList.toggle('won-o', state.boardWinners[b] === 'O');
+      small.classList.toggle('active',
+        !state.gameOver && isBoardPlayable(b) &&
+        (state.forcedBoard === null || state.forcedBoard === b)
+      );
+
+      for (let c = 0; c < 9; c++) {
+        const el = cellEls[b][c];
+        const val = state.boards[b][c];
+        el.classList.remove('x', 'o', 'winning');
+        if (val) {
+          el.classList.add(val.toLowerCase());
+          el.disabled = true;
+        } else {
+          el.disabled = state.gameOver || !isValidMove(b, c) || (state.mode === 'ai' && state.turn === 'O');
         }
+      }
+    }
+  }
 
-        function handleCellClick(e) {
-            const index = e.target.dataset.index;
-            if (board[index] !== '' || !gameActive) return;
+  function highlightGlobalWin(line) {
+    if (!line) return;
+    line.forEach(b => {
+      for (let c = 0; c < 9; c++) {
+        if (state.boards[b][c]) cellEls[b][c].classList.add('winning');
+      }
+    });
+  }
 
-            makeMove(index, currentPlayer);
-            
-            if (gameActive) {
-                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-                statusEl.textContent = `Ход ${currentPlayer === 'X' ? 'ваш' : 'противника'} (${currentPlayer})`;
-                if (currentPlayer === 'O') {
-                    setTimeout(computerMove, 500);
-                }
-            }
-        }
+  function updateStatus() {
+    statusEl.className = 'status';
+    if (state.gameOver) {
+      if (state.globalWinner === 'draw') {
+        statusEl.classList.add('draw');
+        statusEl.textContent = 'Ничья!';
+      } else {
+        statusEl.classList.add(state.globalWinner === 'X' ? 'win-x' : 'win-o');
+        statusEl.textContent = `Победили ${state.globalWinner === 'X' ? 'крестики ✕' : 'нолики ◯'}!`;
+      }
+    } else {
+      statusEl.textContent = 'Ход: ';
+      const mark = document.createElement('span');
+      mark.id = 'turnMark';
+      mark.textContent = state.turn === 'X' ? '✕' : '◯';
+      mark.style.color = state.turn === 'X' ? '#e94560' : '#4ecdc4';
+      statusEl.appendChild(mark);
+    }
+  }
 
-        function makeMove(index, player) {
-            board[index] = player;
-            const cell = boardEl.children[index];
-            cell.textContent = player;
-            cell.classList.add(player.toLowerCase(), 'disabled');
-            
-            moveHistory.push(index);
+  function onCellClick(b, c) {
+    if (state.aiThinking) return;
+    if (state.mode === 'ai' && state.turn === 'O') return;
+    placeMark(b, c);
+  }
 
-            if (checkWin(player)) {
-                gameActive = false;
-                statusEl.textContent = player === 'X' ? 'Вы победили! 🎉' : 'Противник победил 🤖';
-                highlightWin(player);
-                return;
-            }
+  // ===== ИИ =====
+  function scheduleAI() {
+    state.aiThinking = true;
+    render();
+    setTimeout(() => {
+      const move = chooseAIMove();
+      state.aiThinking = false;
+      if (move && !state.gameOver) placeMark(move.b, move.c);
+    }, 400);
+  }
 
-            // Бесконечный режим: если ходов больше 9, удаляем самую старую фишку
-            if (moveHistory.length > MAX_MOVES) {
-                const oldestIndex = moveHistory.shift();
-                const oldCell = boardEl.children[oldestIndex];
-                
-                // Анимация исчезновения
-                oldCell.classList.add('fading');
-                setTimeout(() => {
-                    board[oldestIndex] = '';
-                    oldCell.textContent = '';
-                    oldCell.classList.remove('x', 'o', 'disabled', 'fading', 'win');
-                }, 400);
-            }
-        }
+  function availableMoves() {
+    const moves = [];
+    for (let b = 0; b < 9; b++) {
+      if (!isBoardPlayable(b)) continue;
+      if (state.forcedBoard !== null && b !== state.forcedBoard) continue;
+      for (let c = 0; c < 9; c++) {
+        if (!state.boards[b][c]) moves.push({ b, c });
+      }
+    }
+    return moves;
+  }
 
-        function computerMove() {
-            if (!gameActive) return;
+  // Эвристическая оценка позиции для игрока 'O' (максимизируем)
+  // и 'X' (минимизируем). Возвращает число.
+  function evaluate() {
+    let score = 0;
+    // Оценка выигранных досок
+    for (let b = 0; b < 9; b++) {
+      const w = state.boardWinners[b];
+      if (w === 'O') score += 100;
+      else if (w === 'X') score -= 100;
+      else if (w === null) {
+        // Потенциал малой доски
+        score += evaluateSmallBoard(b) * 0.2;
+      }
+    }
+    // Бонус за центральную доску
+    if (state.boardWinners[4] === 'O') score += 20;
+    if (state.boardWinners[4] === 'X') score -= 20;
+    return score;
+  }
 
-            // Простой ИИ: ищет выигрышный ход, затем блокирует, затем центр, затем случайный
-            let move = findBestMove('O') ?? findBestMove('X') ?? (board[4] === '' ? 4 : null);
-            
-            if (move === null) {
-                const emptyCells = board.map((val, idx) => val === '' ? idx : null).filter(val => val !== null);
-                if (emptyCells.length > 0) {
-                    move = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-                }
-            }
+  function evaluateSmallBoard(b) {
+    const cells = state.boards[b];
+    let s = 0;
+    for (const line of WIN_LINES) {
+      const [a,c,d] = line;
+      const vals = [cells[a], cells[c], cells[d]];
+      const oCount = vals.filter(v => v === 'O').length;
+      const xCount = vals.filter(v => v === 'X').length;
+      if (oCount > 0 && xCount > 0) continue;
+      if (oCount === 2) s += 10;
+      else if (oCount === 1) s += 1;
+      if (xCount === 2) s -= 10;
+      else if (xCount === 1) s -= 1;
+    }
+    return s;
+  }
 
-            if (move !== undefined && move !== null) {
-                makeMove(move, 'O');
-                if (gameActive) {
-                    currentPlayer = 'X';
-                    statusEl.textContent = 'Ваш ход (X)';
-                }
-            }
-        }
+  // Минимакс с ограничением глубины
+  function minimax(depth, alpha, beta, maximizing) {
+    if (state.gameOver) {
+      if (state.globalWinner === 'O') return 10000 - depth;
+      if (state.globalWinner === 'X') return -10000 + depth;
+      if (state.globalWinner === 'draw') return 0;
+    }
+    if (depth === 0) return evaluate();
 
-        function findBestMove(player) {
-            for (let pattern of winPatterns) {
-                const values = pattern.map(i => board[i]);
-                const emptyIndex = pattern[values.indexOf('')];
-                const count = values.filter(v => v === player).length;
-                
-                if (count === 2 && values.includes('')) {
-                    return emptyIndex;
-                }
-            }
-            return null;
-        }
+    const moves = availableMoves();
+    if (moves.length === 0) return evaluate();
 
-        function checkWin(player) {
-            return winPatterns.some(pattern => {
-                return pattern.every(index => board[index] === player);
-            });
-        }
+    if (maximizing) {
+      let best = -Infinity;
+      for (const m of moves) {
+        // Симулируем ход
+        const savedTurn = state.turn;
+        const savedForced = state.forcedBoard;
+        const savedBoards = state.boards.map(r => r.slice());
+        const savedWinners = state.boardWinners.slice();
+        const savedOver = state.gameOver;
+        const savedGlobal = state.globalWinner;
 
-        function highlightWin(player) {
-            winPatterns.forEach(pattern => {
-                if (pattern.every(index => board[index] === player)) {
-                    pattern.forEach(index => {
-                        boardEl.children[index].classList.add('win');
-                    });
-                }
-            });
-        }
+        // Применяем ход O
+        state.turn = 'O';
+        applySimMove(m.b, m.c);
+        const val = minimax(depth - 1, alpha, beta, false);
 
-        function resetGame() {
-            initBoard();
-        }
+        // Откат
+        state.boards = savedBoards;
+        state.boardWinners = savedWinners;
+        state.turn = savedTurn;
+        state.forcedBoard = savedForced;
+        state.gameOver = savedOver;
+        state.globalWinner = savedGlobal;
 
-        // Запуск
-        initBoard();
-    </script>
+        if (val > best) best = val;
+        if (best > alpha) alpha = best;
+        if (beta <= alpha) break;
+      }
+      return best;
+    } else {
+      let best = Infinity;
+      for (const m of moves) {
+        const savedTurn = state.turn;
+        const savedForced = state.forcedBoard;
+        const savedBoards = state.boards.map(r => r.slice());
+        const savedWinners = state.boardWinners.slice();
+        const savedOver = state.gameOver;
+        const savedGlobal = state.globalWinner;
+
+        state.turn = 'X';
+        applySimMove(m.b, m.c);
+        const val = minimax(depth - 1, alpha, beta, true);
+
+        state.boards = savedBoards;
+        state.boardWinners = savedWinners;
+        state.turn = savedTurn;
+        state.forcedBoard = savedForced;
+        state.gameOver = savedOver;
+        state.globalWinner = savedGlobal;
+
+        if (val < best) best = val;
+        if (best < beta) beta = best;
+        if (beta <= alpha) break;
+      }
+      return best;
+    }
+  }
+
+  // Применяет ход в состоянии (для симуляции)
+  function applySimMove(b, c) {
+    const player = state.turn;
+    state.boards[b][c] = player;
+    const sr = checkSmallBoard(b);
+    if (sr.winner) state.boardWinners[b] = sr.winner;
+    const gr = checkGlobalWinner();
+    if (gr.winner) { state.gameOver = true; state.globalWinner = gr.winner; }
+    if (!state.gameOver) {
+      state.forcedBoard = isBoardPlayable(c) ? c : null;
+    }
+    state.turn = player === 'X' ? 'O' : 'X';
+  }
+
+  function chooseAIMove() {
+    const moves = availableMoves();
+    if (moves.length === 0) return null;
+
+    if (state.difficulty === 'easy') {
+      return moves[Math.floor(Math.random() * moves.length)];
+    }
+
+    // Для medium/hard — минимакс с разной глубиной
+    const depth = state.difficulty === 'hard' ? 3 : 2;
+    let bestVal = -Infinity;
+    let bestMoves = [];
+
+    for (const m of moves) {
+      const savedTurn = state.turn;
+      const savedForced = state.forcedBoard;
+      const savedBoards = state.boards.map(r => r.slice());
+      const savedWinners = state.boardWinners.slice();
+      const savedOver = state.gameOver;
+      const savedGlobal = state.globalWinner;
+
+      state.turn = 'O';
+      applySimMove(m.b, m.c);
+      const val = minimax(depth - 1, -Infinity, Infinity, false);
+
+      state.boards = savedBoards;
+      state.boardWinners = savedWinners;
+      state.turn = savedTurn;
+      state.forcedBoard = savedForced;
+      state.gameOver = savedOver;
+      state.globalWinner = savedGlobal;
+
+      if (val > bestVal) {
+        bestVal = val;
+        bestMoves = [m];
+      } else if (val === bestVal) {
+        bestMoves.push(m);
+      }
+    }
+
+    // Небольшая случайность для medium, чтобы бот не был предсказуем
+    if (state.difficulty === 'medium' && bestMoves.length > 1 && Math.random() < 0.3) {
+      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+    return bestMoves[0] || moves[0];
+  }
+
+  // ===== Управление =====
+  function resetGame() {
+    state.boards = Array(9).fill(null).map(() => Array(9).fill(null));
+    state.boardWinners = Array(9).fill(null);
+    state.turn = 'X';
+    state.forcedBoard = null;
+    state.gameOver = false;
+    state.globalWinner = null;
+    state.aiThinking = false;
+    // Очистка подсветки
+    for (let b = 0; b < 9; b++) {
+      for (let c = 0; c < 9; c++) {
+        cellEls[b][c].classList.remove('x','o','winning');
+        cellEls[b][c].disabled = false;
+      }
+    }
+    render();
+    updateStatus();
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    modeBtn.textContent = mode === 'pvp' ? 'Режим: 2 игрока' : 'Режим: против бота';
+    settingsEl.style.display = mode === 'ai' ? 'flex' : 'none';
+    resetGame();
+  }
+
+  resetBtn.addEventListener('click', resetGame);
+  modeBtn.addEventListener('click', () => {
+    setMode(state.mode === 'pvp' ? 'ai' : 'pvp');
+  });
+  difficultyEl.addEventListener('change', () => {
+    state.difficulty = difficultyEl.value;
+  });
+
+  // ===== Старт =====
+  resetGame();
+
+})();
+</script>
 </body>
 </html>
