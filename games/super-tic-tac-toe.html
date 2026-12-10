@@ -16,7 +16,6 @@
             --border-color: #314763;
             --x-color: #E0A458;
             --o-color: #7FB3D5;
-            --win-color: #E0A458;
             --font: 'Golos Text', sans-serif;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -59,23 +58,29 @@
 
         .global-board {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
             gap: 6px;
             background-color: var(--border-color);
             padding: 6px;
             border-radius: 8px;
             margin-bottom: 20px;
+            width: 100%;
             aspect-ratio: 1;
             user-select: none;
+            overflow: hidden;
         }
         .small-board {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
             gap: 2px;
             background-color: rgba(0,0,0,0.15);
             padding: 2px;
             border-radius: 4px;
             position: relative;
+            min-width: 0;
+            min-height: 0;
             transition: background-color 0.2s, box-shadow 0.2s;
         }
         .small-board.active {
@@ -93,10 +98,11 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.2rem;
+            font-size: clamp(16px, 6vw, 36px);
             font-weight: 700;
             opacity: 0.4;
             pointer-events: none;
+            overflow: hidden;
         }
         .small-board.won-x::after { content: '✕'; color: var(--x-color); }
         .small-board.won-o::after { content: '◯'; color: var(--o-color); }
@@ -108,14 +114,17 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
+            font-size: clamp(8px, 2.2vw, 16px);
             font-weight: 700;
             cursor: pointer;
             color: var(--text-light);
             font-family: inherit;
             transition: background-color 0.15s, transform 0.1s;
-            aspect-ratio: 1;
+            min-width: 0;
+            min-height: 0;
             padding: 0;
+            line-height: 1;
+            overflow: hidden;
         }
         .cell:hover:not(:disabled):not(.x):not(.o) { background-color: #1f3147; }
         .cell:active:not(:disabled) { transform: scale(0.92); }
@@ -192,10 +201,8 @@
         .back-link:hover { color: var(--text-light); }
 
         @media (max-width: 400px) {
-            .cell { font-size: 0.85rem; }
-            .small-board.won-x::after,
-            .small-board.won-o::after { font-size: 1.8rem; }
             .global-board { gap: 4px; padding: 4px; }
+            .small-board { gap: 1px; padding: 1px; }
         }
     </style>
 </head>
