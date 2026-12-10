@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пятнашки — Вечерняя игротека</title>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #1B2A41; --bg-card: #24364F; --accent: #E0A458; --text-light: #E8DCC8; --font: 'Golos Text', sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font); background-color: var(--bg-dark); color: var(--text-light); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .game-container { background-color: var(--bg-card); padding: 20px; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid #314763; text-align: center; width: 100%; max-width: 400px; }
+        h1 { font-size: 24px; margin-bottom: 8px; color: #fff; }
+        .subtitle { font-size: 14px; color: #8892A0; margin-bottom: 20px; }
+        .status { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--accent); min-height: 27px; }
+        .board {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+            background-color: #314763; padding: 4px; border-radius: 8px;
+            margin-bottom: 20px; aspect-ratio: 1; user-select: none;
+        }
+        .tile {
+            background-color: var(--bg-dark); border-radius: 4px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; font-weight: 700; cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .tile:hover:not(.empty) { background-color: #1f3147; }
+        .tile:active:not(.empty) { transform: scale(0.95); }
+        .tile.empty { background-color: transparent; cursor: default; }
+        .controls { display: flex; gap: 12px; }
+        .btn { flex: 1; background-color: var(--accent); color: var(--bg-dark); border: none; padding: 14px; border-radius: 4px; font-weight: 700; font-family: var(--font); font-size: 16px; cursor: pointer; transition: background-color 0.2s; }
+        .btn:hover { background-color: #d1964a; }
+        .btn-outline { background-color: transparent; border: 1px solid var(--accent); color: var(--accent); }
+        .btn-outline:hover { background-color: rgba(224, 164, 88, 0.1); }
+        .back-link { display: inline-block; margin-top: 20px; color: #8892A0; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+        .back-link:hover { color: var(--text-light); }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Пятнашки</h1>
+        <div class="subtitle">Расставьте числа от 1 до 15</div>
+        <div class="status" id="status">Ходов: 0</div>
+        <div class="board" id="board"></div>
+        <div class="controls">
+            <button class="btn btn-outline" onclick="initGame()">Заново</button>
+        </div>
+        <a href="../index.html" class="back-link">← Вернуться на сайт</a>
+    </div>
+    <script>
+        const boardEl = document.getElementById('board');
+        const statusEl = document.getElementById('status');
+        let board = [];
+        let moves = 0;
+        let emptyIndex = 15;
+
+        function initGame() {
+            board = [...Array(15).keys()].map(n => n + 1).concat([null]);
+            emptyIndex = 15;
+            moves = 0;
+            statusEl.textContent = "Ходов: 0";
+            shuffleBoard();
+            renderBoard();
+        }
+
+        function shuffleBoard() {
+            // Простой алгоритм перемешивания (не гарантирует решаемость, но для casual-игры сойдет)
+            for (let i = 0; i < 100; i++) {
+                const neighbors = getNeighbors(emptyIndex);
+                const randomNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
+                swapTiles(emptyIndex, randomNeighbor);
+            }
+            moves = 0;
+            statusEl.textContent = "Ходов: 0";
+        }
+
+        function getNeighbors(index) {
+            const neighbors = [];
+            const row = Math.floor(index / 4);
+            const col = index % 4;
+            
+            if (row > 0) neighbors.push(index - 4); // Вверх
+            if (row < 3) neighbors.push(index + 4); // Вниз
+            if (col > 0) neighbors.push(index - 1); // Влево
+            if (col < 3) neighbors.push(index + 1); // Вправо
+            return neighbors;
+        }
+
+        function swapTiles(i, j) {
+            [board[i], board[j]] = [board[j], board[i]];
+            if (board[i] === null) emptyIndex = i;
+            if (board[j] === null) emptyIndex = j;
+        }
+
+        function handleTileClick(index) {
+            if (board[index] === null) return;
+            const neighbors = getNeighbors(index);
+            if (neighbors.includes(emptyIndex)) {
+                swapTiles(index, emptyIndex);
+                moves++;
+                statusEl.textContent = `Ходов: ${moves}`;
+                renderBoard();
+                checkWin();
+            }
+        }
+
+        function renderBoard() {
+            boardEl.innerHTML = '';
+            board.forEach((val, index) => {
+                const tile = document.createElement('div');
+                tile.classList.add('tile');
+                if (val === null) {
+                    tile.classList.add('empty');
+                } else {
+                    tile.textContent = val;
+                    // Подсветка правильных позиций
+                    if (val === index + 1) tile.style.color = 'var(--accent)';
+                    else tile.style.color = 'var(--text-light)';
+                    
+                    tile.addEventListener('click', () => handleTileClick(index));
+                }
+                boardEl.appendChild(tile);
+            });
+        }
+
+        function checkWin() {
+            for (let i = 0; i < 15; i++) {
+                if (board[i] !== i + 1) return;
+            }
+            statusEl.textContent = `Победа! Ходов: ${moves} 🎉`;
+            statusEl.style.color = "#fff";
+        }
+
+        initGame();
+    </script>
+</body>
+</html>

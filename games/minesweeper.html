@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сапёр — Вечерняя игротека</title>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #1B2A41; --bg-card: #24364F; --accent: #E0A458; --text-light: #E8DCC8; --font: 'Golos Text', sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font); background-color: var(--bg-dark); color: var(--text-light); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .game-container { background-color: var(--bg-card); padding: 20px; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid #314763; text-align: center; width: 100%; max-width: 400px; }
+        h1 { font-size: 24px; margin-bottom: 8px; color: #fff; }
+        .subtitle { font-size: 14px; color: #8892A0; margin-bottom: 20px; }
+        .status { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--accent); min-height: 27px; }
+        .board {
+            display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px;
+            background-color: #314763; padding: 2px; border-radius: 4px;
+            margin-bottom: 20px; aspect-ratio: 1; user-select: none; max-width: 300px; margin-left: auto; margin-right: auto;
+        }
+        .cell {
+            background-color: #2A3F5A; border-radius: 2px; aspect-ratio: 1;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 700; cursor: pointer;
+            transition: background-color 0.1s;
+        }
+        .cell:hover:not(.revealed) { background-color: #314763; }
+        .cell.revealed { background-color: #1B2A41; cursor: default; }
+        .cell.mine { background-color: #A04040; }
+        .cell.flagged::before { content: '🚩'; font-size: 12px; }
+        
+        .cell.revealed[data-count="1"] { color: #5A8FDC; }
+        .cell.revealed[data-count="2"] { color: #4CAF50; }
+        .cell.revealed[data-count="3"] { color: #E0A458; }
+        .cell.revealed[data-count="4"] { color: #9C27B0; }
+        .cell.revealed[data-count="5"] { color: #F44336; }
+        .cell.revealed[data-count="6"] { color: #00BCD4; }
+        .cell.revealed[data-count="7"] { color: #E8DCC8; }
+        .cell.revealed[data-count="8"] { color: #888; }
+
+        .controls { display: flex; gap: 12px; }
+        .btn { flex: 1; background-color: var(--accent); color: var(--bg-dark); border: none; padding: 14px; border-radius: 4px; font-weight: 700; font-family: var(--font); font-size: 16px; cursor: pointer; transition: background-color 0.2s; }
+        .btn:hover { background-color: #d1964a; }
+        .btn-outline { background-color: transparent; border: 1px solid var(--accent); color: var(--accent); }
+        .btn-outline:hover { background-color: rgba(224, 164, 88, 0.1); }
+        .back-link { display: inline-block; margin-top: 20px; color: #8892A0; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+        .back-link:hover { color: var(--text-light); }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Сапёр</h1>
+        <div class="subtitle">Найдите все мины. ЛКМ — открыть, ПКМ — флаг</div>
+        <div class="status" id="status">Мины: 10</div>
+        <div class="board" id="board"></div>
+        <div class="controls">
+            <button class="btn btn-outline" onclick="initGame()">Заново</button>
+        </div>
+        <a href="../index.html" class="back-link">← Вернуться на сайт</a>
+    </div>
+    <script>
+        const boardEl = document.getElementById('board');
+        const statusEl = document.getElementById('status');
+        const SIZE = 9;
+        const MINES = 10;
+        
+        let board = [];
+        let revealedCount = 0;
+        let gameActive = true;
+        let flagsCount = 0;
+
+        function initGame() {
+            board = [];
+            revealedCount = 0;
+            gameActive = true;
+            flagsCount = 0;
+            statusEl.textContent = `Мины: ${MINES}`;
+            statusEl.style.color = 'var(--accent)';
+            boardEl.innerHTML = '';
+
+            // Создание пустого поля
+            for (let i = 0; i < SIZE * SIZE; i++) {
+                board.push({ mine: false, revealed: false, flagged: false, count: 0 });
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.dataset.index = i;
+                
+                cell.addEventListener('click', () => handleLeftClick(i));
+                cell.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    handleRightClick(i);
+                });
+                
+                boardEl.appendChild(cell);
+            }
+
+            // Расстановка мин
+            let minesPlaced = 0;
+            while (minesPlaced < MINES) {
+                const idx = Math.floor(Math.random() * (SIZE * SIZE));
+                if (!board[idx].mine) {
+                    board[idx].mine = true;
+                    minesPlaced++;
+                }
+            }
+
+            // Подсчёт мин вокруг
+            for (let i = 0; i < SIZE * SIZE; i++) {
+                if (board[i].mine) continue;
+                let count = 0;
+                const neighbors = getNeighbors(i);
+                neighbors.forEach(n => { if (board[n].mine) count++; });
+                board[i].count = count;
+            }
+        }
+
+        function getNeighbors(index) {
+            const neighbors = [];
+            const row = Math.floor(index / SIZE);
+            const col = index % SIZE;
+
+            for (let r = -1; r <= 1; r++) {
+                for (let c = -1; c <= 1; c++) {
+                    if (r === 0 && c === 0) continue;
+                    const newRow = row + r;
+                    const newCol = col + c;
+                    if (newRow >= 0 && newRow < SIZE && newCol >= 0 && newCol < SIZE) {
+                        neighbors.push(newRow * SIZE + newCol);
+                    }
+                }
+            }
+            return neighbors;
+        }
+
+        function handleLeftClick(index) {
+            if (!gameActive || board[index].revealed || board[index].flagged) return;
+
+            const cell = boardEl.children[index];
+
+            if (board[index].mine) {
+                // Проигрыш
+                gameActive = false;
+                statusEl.textContent = "Вы подорвались! 💥";
+                statusEl.style.color = "#F44336";
+                revealAllMines();
+                return;
+            }
+
+            revealCell(index);
+            checkWin();
+        }
+
+        function handleRightClick(index) {
+            if (!gameActive || board[index].revealed) return;
+            
+            const cell = boardEl.children[index];
+            board[index].flagged = !board[index].flagged;
+            
+            if (board[index].flagged) {
+                cell.classList.add('flagged');
+                flagsCount++;
+            } else {
+                cell.classList.remove('flagged');
+                flagsCount--;
+            }
+            
+            statusEl.textContent = `Мины: ${MINES - flagsCount}`;
+        }
+
+        function revealCell(index) {
+            if (board[index].revealed || board[index].flagged) return;
+            
+            board[index].revealed = true;
+            revealedCount++;
+            
+            const cell = boardEl.children[index];
+            cell.classList.add('revealed');
+            
+            if (board[index].count > 0) {
+                cell.textContent = board[index].count;
+                cell.dataset.count = board[index].count;
+            } else {
+                // Если пусто, открываем соседей
+                const neighbors = getNeighbors(index);
+                neighbors.forEach(n => revealCell(n));
+            }
+        }
+
+        function revealAllMines() {
+            board.forEach((cell, index) => {
+                if (cell.mine) {
+                    const el = boardEl.children[index];
+                    el.classList.add('revealed', 'mine');
+                    el.textContent = '💣';
+                }
+            });
+        }
+
+        function checkWin() {
+            if (revealedCount === SIZE * SIZE - MINES) {
+                gameActive = false;
+                statusEl.textContent = "Победа! 🎉";
+                statusEl.style.color = "#4CAF50";
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
