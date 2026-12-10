@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бесконечные крестики-нолики — Вечерняя игротека</title>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1B2A41;
+            --bg-card: #24364F;
+            --accent: #E0A458;
+            --text-light: #E8DCC8;
+            --font: 'Golos Text', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            background-color: var(--bg-card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border: 1px solid #314763;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #8892A0;
+            margin-bottom: 24px;
+        }
+
+        .status {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            min-height: 27px;
+            color: var(--accent);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background-color: #314763;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            aspect-ratio: 1;
+        }
+
+        .cell {
+            background-color: var(--bg-dark);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            user-select: none;
+        }
+
+        .cell:hover:not(.disabled) {
+            background-color: #1f3147;
+        }
+
+        .cell:active:not(.disabled) {
+            transform: scale(0.95);
+        }
+
+        .cell.disabled { cursor: default; }
+        .cell.x { color: var(--accent); }
+        .cell.o { color: var(--text-light); }
+
+        /* Подсветка победившей линии */
+        .cell.win {
+            background-color: rgba(224, 164, 88, 0.2);
+            box-shadow: inset 0 0 10px rgba(224, 164, 88, 0.5);
+        }
+
+        /* Анимация исчезновения старой фишки */
+        .cell.fading {
+            animation: fadeOut 0.4s forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.5); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            background-color: var(--accent);
+            color: var(--bg-dark);
+            border: none;
+            padding: 14px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-family: var(--font);
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn:hover { background-color: #d1964a; }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+        .btn-outline:hover { background-color: rgba(224, 164, 88, 0.1); }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #8892A0;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--text-light); }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Крестики-нолики</h1>
+        <div class="subtitle">Бесконечный режим</div>
+        
+        <div class="status" id="status">Ваш ход (X)</div>
+        
+        <div class="board" id="board">
+            <!-- 9 ячеек генерируются в JS -->
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-outline" onclick="resetGame()">Заново</button>
+            <a href="../index.html" class="btn" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">На сайт</a>
+        </div>
+    </div>
+
+    <script>
+        const boardEl = document.getElementById('board');
+        const statusEl = document.getElementById('status');
+        
+        let board = [];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let moveHistory = []; // Для бесконечного режима
+        const MAX_MOVES = 9;
+
+        const winPatterns = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Горизонтали
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Вертикали
+            [0, 4, 8], [2, 4, 6]             // Диагонали
+        ];
+
+        function initBoard() {
+            boardEl.innerHTML = '';
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            moveHistory = [];
+            statusEl.textContent = 'Ваш ход (X)';
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.dataset.index = i;
+                cell.addEventListener('click', handleCellClick);
+                boardEl.appendChild(cell);
+            }
+        }
+
+        function handleCellClick(e) {
+            const index = e.target.dataset.index;
+            if (board[index] !== '' || !gameActive) return;
+
+            makeMove(index, currentPlayer);
+            
+            if (gameActive) {
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                statusEl.textContent = `Ход ${currentPlayer === 'X' ? 'ваш' : 'противника'} (${currentPlayer})`;
+                if (currentPlayer === 'O') {
+                    setTimeout(computerMove, 500);
+                }
+            }
+        }
+
+        function makeMove(index, player) {
+            board[index] = player;
+            const cell = boardEl.children[index];
+            cell.textContent = player;
+            cell.classList.add(player.toLowerCase(), 'disabled');
+            
+            moveHistory.push(index);
+
+            if (checkWin(player)) {
+                gameActive = false;
+                statusEl.textContent = player === 'X' ? 'Вы победили! 🎉' : 'Противник победил 🤖';
+                highlightWin(player);
+                return;
+            }
+
+            // Бесконечный режим: если ходов больше 9, удаляем самую старую фишку
+            if (moveHistory.length > MAX_MOVES) {
+                const oldestIndex = moveHistory.shift();
+                const oldCell = boardEl.children[oldestIndex];
+                
+                // Анимация исчезновения
+                oldCell.classList.add('fading');
+                setTimeout(() => {
+                    board[oldestIndex] = '';
+                    oldCell.textContent = '';
+                    oldCell.classList.remove('x', 'o', 'disabled', 'fading', 'win');
+                }, 400);
+            }
+        }
+
+        function computerMove() {
+            if (!gameActive) return;
+
+            // Простой ИИ: ищет выигрышный ход, затем блокирует, затем центр, затем случайный
+            let move = findBestMove('O') ?? findBestMove('X') ?? (board[4] === '' ? 4 : null);
+            
+            if (move === null) {
+                const emptyCells = board.map((val, idx) => val === '' ? idx : null).filter(val => val !== null);
+                if (emptyCells.length > 0) {
+                    move = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                }
+            }
+
+            if (move !== undefined && move !== null) {
+                makeMove(move, 'O');
+                if (gameActive) {
+                    currentPlayer = 'X';
+                    statusEl.textContent = 'Ваш ход (X)';
+                }
+            }
+        }
+
+        function findBestMove(player) {
+            for (let pattern of winPatterns) {
+                const values = pattern.map(i => board[i]);
+                const emptyIndex = pattern[values.indexOf('')];
+                const count = values.filter(v => v === player).length;
+                
+                if (count === 2 && values.includes('')) {
+                    return emptyIndex;
+                }
+            }
+            return null;
+        }
+
+        function checkWin(player) {
+            return winPatterns.some(pattern => {
+                return pattern.every(index => board[index] === player);
+            });
+        }
+
+        function highlightWin(player) {
+            winPatterns.forEach(pattern => {
+                if (pattern.every(index => board[index] === player)) {
+                    pattern.forEach(index => {
+                        boardEl.children[index].classList.add('win');
+                    });
+                }
+            });
+        }
+
+        function resetGame() {
+            initBoard();
+        }
+
+        // Запуск
+        initBoard();
+    </script>
+</body>
+</html>
